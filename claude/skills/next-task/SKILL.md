@@ -9,7 +9,7 @@ model: opus
 ---
 # Next Task Orchestration Workflow (next-task)
 
-## When to trigger (発火条件)
+## When to trigger
 - Use this skill when the user asks "what should we do next", "resume work", "check current status", or asks for the "next task" from the roadmap or issues.
 - Example triggers: "What's next?", "Resume from yesterday's work", "Find the next task and start".
 

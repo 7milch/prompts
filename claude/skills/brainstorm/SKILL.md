@@ -9,7 +9,7 @@ model: sonnet
 ---
 # Software Ideation Workflow (brainstorm)
 
-## When to trigger (発火条件)
+## When to trigger
 - Use this skill when the user wants to "explore a new idea", "define requirements from scratch", or "brainstorm a new project/feature" before actual implementation begins.
 - Example triggers: "Let's brainstorm a new app", "I have a vague idea for a feature, let's flesh it out."
 

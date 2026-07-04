@@ -1,0 +1,167 @@
+---
+name: pt-upgrade-hint
+description: "Provides guidance on using the `pt-upgrade` command from Percona Toolkit, including valid options, usage patterns, and constraints. Ensures users do not suggest non-existent options."
+model: haiku
+---
+
+# Trigger Conditions
+- Use this skill when the user asks for guidance on using `pt-upgrade`, or requests help with valid options, usage patterns, or constraints for the command.
+- Example triggers: "How do I use pt-upgrade?", "What are the valid options for pt-upgrade?", "Can you provide usage patterns for pt-upgrade?", "What are the constraints for using pt-upgrade?"
+
+# pt-upgrade Command Rules
+
+This document defines valid options and usage patterns for `pt-upgrade` to prevent suggesting non-existent options.
+
+## Command Syntax
+
+```
+pt-upgrade [OPTIONS] LOGS|RESULTS DSN [DSN]
+```
+
+## Valid Options
+
+### Main Options
+
+- `--save-results DIR`
+  - Save query results to directory for later comparison
+  - Use case: "reference results to host" comparison
+
+- `--[no]read-only`
+  - Default: `--read-only` (only executes SELECT and SET statements)
+  - Use `--no-read-only` to compare write statements (INSERT, UPDATE, DELETE)
+  - Required when using binary log (binlog) as it doesn't contain SELECT statements
+
+- `--type TYPE`
+  - Specify log type: `slowlog`, `genlog`, `binlog`, `tcpdump`, `rawlog`
+  - Default: auto-detect from log file
+
+- `--upgrade-table TABLE`
+  - Default: `percona_schema.pt_upgrade`
+  - Table used to clear warnings
+  - Must be database-qualified (e.g., `schema.table`)
+  - Automatically created unless `--no-create-upgrade-table` is specified
+
+- `--[no]create-upgrade-table`
+  - Default: `--create-upgrade-table`
+  - Automatically create upgrade table if it doesn't exist
+
+- `--user, -u USER`
+  - MySQL user (if not current system user)
+
+- `--version`
+  - Show version and exit
+
+- `--[no]version-check`
+  - Default: `--version-check`
+  - Check for latest version of Percona Toolkit, MySQL, and other programs
+
+- `--watch-server IP:PORT`
+  - Parse only events for this IP:port for `--type tcpdump`
+  - Required for non-standard ports (default watches port 3306)
+
+### DSN Options
+
+DSN options are case-sensitive and use format: `option=value`
+
+- `A=charset` - Default character set
+- `D=database` - Default database
+- `F=file` - MySQL read default file
+- `h=host` - Connect to host
+- `L` - Enable LOAD DATA LOCAL INFILE
+- `p=password` - Password (escape commas with backslash)
+- `P=port` - Port number
+- `S=socket` - Socket file
+- `u=user` - User for login
+- `s` - Create SSL connection
+
+### DSN Format Examples
+
+```
+h=host1
+h=host1,D=mydb,u=user,p=password
+h=host1,P=3307
+```
+
+## Usage Patterns
+
+### Host to Host Comparison
+
+```bash
+pt-upgrade h=host1 h=host2 slow.log
+```
+
+### Reference Results to Host
+
+Step 1: Save reference results
+```bash
+pt-upgrade h=host1 --save-results host1_results/ slow.log
+```
+
+Step 2: Compare to reference
+```bash
+pt-upgrade host1_results/ h=host2
+```
+
+### With Binary Log
+
+```bash
+pt-upgrade --no-read-only --type binlog h=host1 h=host2 binlog.sql
+```
+
+### With TCP Dump (Non-Standard Port)
+
+```bash
+pt-upgrade --type tcpdump --watch-server 192.168.1.1:3307 h=host1 h=host2 tcpdump.log
+```
+
+## Important Constraints
+
+1. **Read-Only by Default**: Only SELECT and SET statements are executed unless `--no-read-only` is specified
+2. **Binary Log Requirement**: Must use `--no-read-only` with binary logs
+3. **Static Servers**: Both MySQL servers should be static/unchanging during comparison
+4. **No Production Use**: Should never be run on production or active servers
+5. **Consistent Environments**: Both servers should have consistent environments and data
+
+## Invalid/Non-Existent Options
+
+**DO NOT suggest these options** (they don't exist):
+
+- `--host` (use DSN `h=` instead)
+- `--port` (use DSN `P=` instead)
+- `--password` (use DSN `p=` instead)
+- `--database` (use DSN `D=` instead)
+- `--socket` (use DSN `S=` instead)
+- `--ssl` (use DSN `s` instead)
+- `--log-type` (use `--type` instead)
+- `--save` (use `--save-results` instead)
+- `--readonly` (use `--read-only` or `--no-read-only` instead)
+- `--create-table` (use `--create-upgrade-table` or `--no-create-upgrade-table` instead)
+- `--watch` (use `--watch-server` instead)
+- `--output` (no output option exists)
+- `--format` (no format option exists)
+- `--verbose` (use `PTDEBUG=1` environment variable instead)
+- `--debug` (use `PTDEBUG=1` environment variable instead)
+- `--quiet` (no quiet option exists)
+- `--dry-run` (no dry-run option exists)
+- `--limit` (no limit option exists)
+- `--filter` (no filter option exists)
+
+## Environment Variables
+
+- `PTDEBUG=1` - Enable verbose debugging output to STDERR
+
+## Log Types
+
+Valid log types for `--type`:
+
+- `slowlog` - MySQL slow log
+- `genlog` - MySQL general log
+- `binlog` - MySQL binary log (converted by mysqlbinlog)
+- `tcpdump` - TCP dump file generated by tcpdump command
+- `rawlog` - Custom log with one SQL statement per line
+
+## References
+
+- Official Documentation: https://docs.percona.com/percona-toolkit/pt-upgrade.html
+- Percona Toolkit: https://www.percona.com/software/percona-toolkit/
+
